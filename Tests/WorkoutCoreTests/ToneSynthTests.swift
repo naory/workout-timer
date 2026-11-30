@@ -17,4 +17,9 @@ import Testing
         let chime = ToneSynth.chime(sampleRate: 1000)
         #expect(chime.count == 150 + 250)
     }
+
+    @Test func startBeepIsC6() {
+        #expect(ToneSynth.startBeep.frequency == 1046.5)
+        #expect(ToneSynth.startBeep.duration == 0.6)
+    }
 }

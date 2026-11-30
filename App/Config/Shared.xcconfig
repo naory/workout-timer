@@ -1,0 +1,8 @@
+// Shared build settings for the iOS app.
+// Local.xcconfig is gitignored and is included last so it can set DEVELOPMENT_TEAM
+// and override PRODUCT_BUNDLE_IDENTIFIER (for example when the bundle ID is taken).
+
+PRODUCT_BUNDLE_IDENTIFIER = com.naoryuval.WorkoutTimer
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"

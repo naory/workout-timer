@@ -4,3 +4,8 @@ build/
 .DS_Store
 .swiftpm/
 *.swp
+
+# Personal signing. Copy from App/Config/Local.xcconfig.example.
+App/Config/Local.xcconfig
+xcuserdata/
+*.xcuserstate

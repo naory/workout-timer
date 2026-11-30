@@ -1,0 +1,6 @@
+// Copy this file to Local.xcconfig (gitignored). Set your Apple Development Team ID.
+// Xcode → Settings → Accounts → your Personal Team. Do not commit the real ID.
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// If Xcode says the bundle ID is taken, uncomment and add a suffix:
+// PRODUCT_BUNDLE_IDENTIFIER = com.naoryuval.WorkoutTimer.yourname
