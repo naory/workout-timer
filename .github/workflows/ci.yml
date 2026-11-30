@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  macos:
+    name: macOS tests, Mac app, iOS build
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks
+          if ! xcodebuild -showsdks | grep -q 'iphoneos'; then
+            echo "No iOS SDK on this image."
+            exit 1
+          fi
+
+      - name: Swift tests
+        run: swift test
+
+      - name: Build Mac app
+        run: scripts/build-app.sh
+
+      - name: Install XcodeGen 2.49.0
+        run: |
+          set -euo pipefail
+          version=2.49.0
+          curl -fsSL -o /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${version}/xcodegen.zip"
+          rm -rf /tmp/xcodegen
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          bash /tmp/xcodegen/install.sh "$HOME/.local"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/xcodegen" --version
+
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          xcodegen generate --spec App/project.yml --project App
+          # XcodeGen 2.49 omits the local-package backlink Xcode.app requires.
+          python3 scripts/link-local-package.py App/WorkoutTimer.xcodeproj/project.pbxproj
+
+      - name: Generated project matches git
+        run: git diff --exit-code App/WorkoutTimer.xcodeproj
+
+      - name: Build iOS app
+        run: |
+          xcodebuild \
+            -project App/WorkoutTimer.xcodeproj \
+            -scheme WorkoutTimer-iOS \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build

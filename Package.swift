@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WorkoutTimer",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .library(name: "WorkoutCore", targets: ["WorkoutCore"]),
         .executable(name: "WorkoutTimer", targets: ["WorkoutTimer"]),

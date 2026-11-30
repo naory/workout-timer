@@ -50,6 +50,32 @@ swift test                    # core logic tests
 
 You can also open `Package.swift` in Xcode.
 
+The iPhone app is a separate Xcode project. See **iPhone (free Apple ID)** below.
+
+## iPhone (free Apple ID)
+
+`App/iOS` is a thin SwiftUI placeholder that links the shared `WorkoutCore` package. Open `App/WorkoutTimer.xcodeproj` (it is already generated; you do not need XcodeGen). Signing stays automatic. Your Team ID goes in `App/Config/Local.xcconfig`, which is gitignored, so it never lands in the repo.
+
+1. Xcode → Settings → Accounts → + → Apple ID → sign in. A "Naor Yuval (Personal Team)" appears.
+2. Copy the Team ID into `App/Config/Local.xcconfig` as `DEVELOPMENT_TEAM = XXXXXXXXXX` (copy from `App/Config/Local.xcconfig.example`), or pick the team in the target's Signing & Capabilities. Keep Automatically manage signing on. If Xcode says the bundle ID is taken, override `PRODUCT_BUNDLE_IDENTIFIER` with a suffix in `Local.xcconfig` (`Shared.xcconfig` includes that file last, so the override wins).
+3. Connect the iPhone by USB (Wi-Fi pairing works after the first time) and tap Trust on the phone.
+4. On the iPhone: Settings → Privacy & Security → Developer Mode → on → restart → confirm.
+5. Open `App/WorkoutTimer.xcodeproj`, pick the iPhone as the run destination, then Run.
+6. First launch only: iPhone Settings → General → VPN & Device Management → trust the developer app.
+7. Every 7 days the app stops launching; re-run from Xcode. Workout data survives the re-sign as long as the app isn't deleted.
+
+The placeholder lists the sample workout: name **Sample HIIT**, total duration **11:50**.
+
+### Decided for later phases
+
+Documented only. None of this is in the P0 app:
+
+- Auto-pause on audio interruption (phone calls).
+- With Do Not Disturb the call doesn't interrupt the audio session, so the workout doesn't pause (confirm on a device; the app won't read Focus state).
+- Use the `.playback` audio category, so cues play with the silent switch on.
+- Spoken "Get ready" is on by default, with a setting to turn it off.
+- The working app name is "Circuitry: Workout Timer" (no rename yet).
+
 ## Keys while the timer runs
 Space pause/resume · ← previous · → next · Esc stop
 
@@ -60,4 +86,6 @@ If that file is ever unreadable it is renamed to `workouts.corrupt-<time>.json` 
 ## Layout
 - `Sources/WorkoutCore` — model, timeline, timer engine, cue schedule, persistence (no UI; reusable on iPhone)
 - `Sources/WorkoutTimer` — SwiftUI Mac app
+- `App/iOS` — SwiftUI iPhone placeholder that links `WorkoutCore`
+- `App/project.yml` — XcodeGen spec; `App/WorkoutTimer.xcodeproj` is generated from it and checked in
 - `Tests/WorkoutCoreTests` — Swift Testing suite

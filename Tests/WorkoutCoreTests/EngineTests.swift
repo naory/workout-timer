@@ -59,6 +59,29 @@ private func basicEngine() -> TimerEngine {
         #expect(times(c, isStart) == [10, 32])
     }
 
+    @Test func cuesShortWork() {
+        // Work is 2 s, shorter than the 3 s countdown. With a 10 s rest the countdown
+        // stays in the previous segment, the start beep is at work start, and the long
+        // beep is at work end. Those three never share a second or repeat.
+        let c = cues(rest: 10, work: 2)
+        #expect(c == [
+            Cue(time: 0, kind: .getReady(exercise: "X")),
+            Cue(time: 7, kind: .beep),
+            Cue(time: 8, kind: .beep),
+            Cue(time: 9, kind: .beep),
+            Cue(time: 10, kind: .startBeep),
+            Cue(time: 12, kind: .longBeep),
+            Cue(time: 13, kind: .getReady(exercise: "X")),
+            Cue(time: 19, kind: .beep),
+            Cue(time: 20, kind: .beep),
+            Cue(time: 21, kind: .beep),
+            Cue(time: 22, kind: .startBeep),
+            Cue(time: 24, kind: .longBeep),
+        ])
+        let phaseCues = c.filter { $0.kind == .beep || $0.kind == .startBeep || $0.kind == .longBeep }
+        #expect(Set(phaseCues.map(\.time)).count == phaseCues.count)
+    }
+
     @Test func startBeepAtTimeZero() {
         // No lead-in: the first work starts at t=0, so its get-ready would land on the
         // start beep and is dropped. The later get-ready is still rest-start + 1.
