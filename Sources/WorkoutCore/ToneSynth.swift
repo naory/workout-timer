@@ -4,6 +4,8 @@ import Foundation
 public enum ToneSynth {
     public static let beep = (frequency: 880.0, duration: 0.15)
     public static let longBeep = (frequency: 660.0, duration: 0.8)
+    /// C6. A modest step above the 880 Hz countdown, and shorter than `longBeep`.
+    public static let startBeep = (frequency: 1046.5, duration: 0.6)
 
     /// A sine tone with linear fade-in/out (default 10 ms) to avoid clicks.
     public static func samples(frequency: Double, duration: Double, sampleRate: Double = 44100,

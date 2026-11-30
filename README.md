@@ -30,6 +30,7 @@ repeat counts, a big colour-coded countdown (red = work, green = rest) and audio
 - Audio cues:
   - a chime and spoken "Get ready – *exercise*" 10 s before each work period
   - 3 beeps in the last 3 seconds before work starts
+  - a long, higher beep the moment work starts
   - a long beep when work ends and rest begins
 - Pause/resume, skip forward/back, stop, with keyboard shortcuts
 - Keeps the display awake while a workout runs
