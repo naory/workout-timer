@@ -40,22 +40,14 @@ jobs:
           "$HOME/.local/bin/xcodegen" --version
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec App/project.yml --project App
-
-      - name: Upload generated project
-        uses: actions/upload-artifact@v4
-        with:
-          name: WorkoutTimer-xcodeproj
-          path: App/WorkoutTimer.xcodeproj
-          if-no-files-found: error
-
-      - name: Generated project matches git
         run: |
           set -euo pipefail
-          # Intent-to-add makes a not-yet-committed project show up in git diff.
-          # On a committed, unchanged project this does not create a diff.
-          git add -N App/WorkoutTimer.xcodeproj
-          git diff --exit-code App/WorkoutTimer.xcodeproj
+          xcodegen generate --spec App/project.yml --project App
+          # XcodeGen 2.49 omits the local-package backlink Xcode.app requires.
+          python3 scripts/link-local-package.py App/WorkoutTimer.xcodeproj/project.pbxproj
+
+      - name: Generated project matches git
+        run: git diff --exit-code App/WorkoutTimer.xcodeproj
 
       - name: Build iOS app
         run: |
