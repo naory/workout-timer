@@ -15,6 +15,7 @@ final class SoundPlayer {
     init() {
         UserDefaults.standard.register(defaults: [Self.speakKey: true])
         add("beep", ToneSynth.samples(frequency: ToneSynth.beep.frequency, duration: ToneSynth.beep.duration))
+        add("start", ToneSynth.samples(frequency: ToneSynth.startBeep.frequency, duration: ToneSynth.startBeep.duration))
         add("long", ToneSynth.samples(frequency: ToneSynth.longBeep.frequency, duration: ToneSynth.longBeep.duration))
         add("chime", ToneSynth.chime())
         try? engine.start()
@@ -24,6 +25,8 @@ final class SoundPlayer {
         switch kind {
         case .beep:
             playBuffer("beep")
+        case .startBeep:
+            playBuffer("start")
         case .longBeep:
             playBuffer("long")
         case .getReady(let exercise):

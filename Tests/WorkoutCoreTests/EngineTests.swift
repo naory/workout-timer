@@ -9,8 +9,18 @@ private func times(_ cs: [Cue], _ match: (CueKind) -> Bool) -> [Double] {
     cs.filter { match($0.kind) }.map(\.time)
 }
 private let isBeep: @Sendable (CueKind) -> Bool = { $0 == .beep }
+private let isStart: @Sendable (CueKind) -> Bool = { $0 == .startBeep }
 private let isLong: @Sendable (CueKind) -> Bool = { $0 == .longBeep }
 private let isReady: @Sendable (CueKind) -> Bool = { if case .getReady = $0 { true } else { false } }
+
+private func segment(_ phase: Phase, _ start: Int, _ duration: Int, _ name: String) -> Segment {
+    Segment(
+        phase: phase, start: start, duration: duration,
+        exerciseName: name, nextExerciseName: nil,
+        setIndex: 0, setCount: 1, setName: "S",
+        repetition: 0, repeatCount: 1,
+        roundIndex: 0, roundCount: 1)
+}
 
 private let t0 = Date(timeIntervalSince1970: 0)
 private func basicEngine() -> TimerEngine {
@@ -22,6 +32,7 @@ private func basicEngine() -> TimerEngine {
         let c = cues(rest: 15)
         #expect(times(c, isReady) == [0, 35])
         #expect(times(c, isBeep) == [7, 8, 9, 42, 43, 44])
+        #expect(times(c, isStart) == [10, 45])
         #expect(times(c, isLong) == [30, 65])
         #expect(c.first?.kind == .getReady(exercise: "X"))
         #expect(c.map(\.time) == c.map(\.time).sorted())
@@ -31,18 +42,73 @@ private func basicEngine() -> TimerEngine {
         let c = cues(rest: 6)
         #expect(times(c, isReady) == [0, 31])
         #expect(times(c, isBeep) == [7, 8, 9, 33, 34, 35])
+        #expect(times(c, isStart) == [10, 36])
     }
 
     @Test func cuesTinyRest() {
         let c = cues(rest: 4)
         #expect(times(c, isReady) == [0])
         #expect(times(c, isBeep) == [7, 8, 9, 31, 32, 33])
+        #expect(times(c, isStart) == [10, 34])
     }
 
     @Test func cuesTwoSecondRest() {
         let c = cues(rest: 2)
         #expect(times(c, isReady) == [0])
         #expect(times(c, isBeep) == [7, 8, 9, 30, 31])
+        #expect(times(c, isStart) == [10, 32])
+    }
+
+    @Test func startBeepAtTimeZero() {
+        // No lead-in: the first work starts at t=0, so its get-ready would land on the
+        // start beep and is dropped. The later get-ready is still rest-start + 1.
+        let c = Cues.schedule([
+            segment(.work, 0, 20, "X"),
+            segment(.rest, 20, 10, "Y"),
+            segment(.work, 30, 20, "Y"),
+        ])
+        #expect(times(c, isStart) == [0, 30])
+        #expect(times(c, isReady) == [21])
+        #expect(times(c, isBeep) == [27, 28, 29])
+        #expect(times(c, isLong) == [20, 50])
+        #expect(Set(times(c, isReady)).isDisjoint(with: times(c, isStart)))
+    }
+
+    @Test func zeroRestEmitsStartBeepNotLongBeep() {
+        // Get-ready, two works with a rest between them, then a zero-rest pair.
+        let withRestGap = Cues.schedule([
+            segment(.getReady, 0, 10, "A"),
+            segment(.work, 10, 20, "A"),
+            segment(.rest, 30, 10, "B"),
+            segment(.work, 40, 20, "B"),
+            segment(.rest, 60, 0, "C"),
+            segment(.work, 60, 20, "C"),
+        ])
+        #expect(withRestGap == [
+            Cue(time: 0, kind: .getReady(exercise: "A")),
+            Cue(time: 7, kind: .beep),
+            Cue(time: 8, kind: .beep),
+            Cue(time: 9, kind: .beep),
+            Cue(time: 10, kind: .startBeep),
+            Cue(time: 30, kind: .longBeep),
+            Cue(time: 31, kind: .getReady(exercise: "B")),
+            Cue(time: 37, kind: .beep),
+            Cue(time: 38, kind: .beep),
+            Cue(time: 39, kind: .beep),
+            Cue(time: 40, kind: .startBeep),
+            Cue(time: 60, kind: .startBeep),
+            Cue(time: 80, kind: .longBeep),
+        ])
+
+        // Same collision when the timeline has no rest segment at all.
+        let backToBack = Cues.schedule([
+            segment(.work, 0, 20, "A"),
+            segment(.work, 20, 20, "B"),
+        ])
+        #expect(backToBack.filter { $0.time == 20 }.map(\.kind) == [.startBeep])
+        #expect(times(backToBack, isStart) == [0, 20])
+        #expect(times(backToBack, isLong) == [40])
+        #expect(Set(times(backToBack, isReady)).isDisjoint(with: times(backToBack, isStart)))
     }
 }
 
@@ -123,5 +189,18 @@ private func basicEngine() -> TimerEngine {
         e.start(at: t0)
         _ = e.dueCues(at: t0 + 64)
         #expect(e.dueCues(at: t0 + 200) == [Cue(time: 65, kind: .longBeep)])
+    }
+
+    @Test func skipPastWorkStartDoesNotReplayStartBeep() {
+        var e = basicEngine()
+        e.start(at: t0)
+        #expect(e.cues.contains(Cue(time: 10, kind: .startBeep)))
+        let beforeSkip = e.dueCues(at: t0 + 9)
+        #expect(beforeSkip.contains(Cue(time: 9, kind: .beep)))
+        #expect(!beforeSkip.contains(Cue(time: 10, kind: .startBeep)))
+        e.skipForward(at: t0 + 9) // land on the work start
+        e.skipForward(at: t0 + 9) // rest, past that start
+        #expect(e.elapsed(at: t0 + 9) == 30)
+        #expect(!e.dueCues(at: t0 + 9).contains(Cue(time: 10, kind: .startBeep)))
     }
 }
