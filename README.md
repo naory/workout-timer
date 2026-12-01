@@ -64,7 +64,7 @@ The iPhone app is a separate Xcode project. See **iPhone (free Apple ID)** below
 6. First launch only: iPhone Settings → General → VPN & Device Management → trust the developer app.
 7. Every 7 days the app stops launching; re-run from Xcode. Workout data survives the re-sign as long as the app isn't deleted.
 
-The app lists two built-in workouts: **Kettlebell** and the sample (**Sample HIIT**, **11:50**). **Start** opens the same full-screen timer as the Mac, with the same audio cues. Cues use the `.playback` audio category, so they play with the silent switch on and mix with music, and the screen stays awake while a workout runs. No editing or saved workouts on iPhone yet.
+The iPhone app has the same features as the Mac: workouts are saved on the phone (first launch starts with **Kettlebell** and **Sample HIIT**), and you can add, edit, duplicate, delete and reorder workouts, sets and exercises. ▶ opens the same full-screen timer with the same audio cues, and Settings turns the spoken "Get ready" off. Cues use the `.playback` audio category, so they play with the silent switch on and mix with music, and the screen stays awake while a workout runs.
 
 ### Decided for later phases
 
@@ -86,6 +86,7 @@ If that file is ever unreadable it is renamed to `workouts.corrupt-<time>.json` 
 - `Sources/WorkoutCore` — model, timeline, timer engine, cue schedule, persistence (no UI; reusable on iPhone)
 - `Sources/WorkoutUI` — timer screen, run controller, sound player and keep-awake, shared by Mac and iPhone
 - `Sources/WorkoutTimer` — SwiftUI Mac app
-- `App/iOS` — SwiftUI iPhone app: workout list plus the shared timer screen
+- `Sources/WorkoutUI/iOS` — iPhone screens: workout list, editor, settings
+- `App/iOS` — iPhone app entry point and app icon (`Assets.xcassets`, rendered with `swift scripts/make-icon.swift --ios App/iOS/Assets.xcassets/AppIcon.appiconset/icon-1024.png`)
 - `App/project.yml` — XcodeGen spec; `App/WorkoutTimer.xcodeproj` is generated from it and checked in
 - `Tests/WorkoutCoreTests` — Swift Testing suite

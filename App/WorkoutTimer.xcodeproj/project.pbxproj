@@ -9,9 +9,11 @@
 /* Begin PBXBuildFile section */
 		11A4D87FCE6F3D229E301A22 /* WorkoutTimerIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1DD509765D4242889B2B2A /* WorkoutTimerIOSApp.swift */; };
 		47CEAA2F41D229709B403254 /* WorkoutCore in Frameworks */ = {isa = PBXBuildFile; productRef = 770711C92E398ADE8C013A91 /* WorkoutCore */; };
+		7CB17F6B654DD5B7EBE1AF37 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 15DA7AF74DCA57108926FA5E /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		15DA7AF74DCA57108926FA5E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2AADC053791E644BAA6F1469 /* WorkoutTimer-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "WorkoutTimer-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A1DD509765D4242889B2B2A /* WorkoutTimerIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTimerIOSApp.swift; sourceTree = "<group>"; };
 		6D780E25158B30CBE085E5FC /* workout-timer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "workout-timer"; path = ..; sourceTree = SOURCE_ROOT; };
@@ -59,6 +61,7 @@
 		98051733D9FAD32574FCF348 /* iOS */ = {
 			isa = PBXGroup;
 			children = (
+				15DA7AF74DCA57108926FA5E /* Assets.xcassets */,
 				3A1DD509765D4242889B2B2A /* WorkoutTimerIOSApp.swift */,
 			);
 			path = iOS;
@@ -80,6 +83,7 @@
 			buildConfigurationList = 8086665FC33AC2E8182A9A52 /* Build configuration list for PBXNativeTarget "WorkoutTimer-iOS" */;
 			buildPhases = (
 				96469A1F8125E19C28926668 /* Sources */,
+				2AC921B116E389D012EC461F /* Resources */,
 				83414772E8AD836B3C6D3720 /* Frameworks */,
 			);
 			buildRules = (
@@ -129,6 +133,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2AC921B116E389D012EC461F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CB17F6B654DD5B7EBE1AF37 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		96469A1F8125E19C28926668 /* Sources */ = {
