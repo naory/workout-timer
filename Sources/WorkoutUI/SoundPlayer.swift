@@ -3,8 +3,8 @@ import WorkoutCore
 
 /// Plays cue sounds from pre-rendered tone buffers, plus an optional spoken "Get ready".
 @MainActor
-final class SoundPlayer {
-    static let speakKey = "speakGetReady"
+public final class SoundPlayer {
+    public static let speakKey = "speakGetReady"
 
     private let engine = AVAudioEngine()
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
@@ -12,7 +12,12 @@ final class SoundPlayer {
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private let speech = AVSpeechSynthesizer()
 
-    init() {
+    public init() {
+        #if os(iOS)
+        // Playback category: cues sound even with the silent switch on; mix so music keeps playing.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
         UserDefaults.standard.register(defaults: [Self.speakKey: true])
         add("beep", ToneSynth.samples(frequency: ToneSynth.beep.frequency, duration: ToneSynth.beep.duration))
         add("start", ToneSynth.samples(frequency: ToneSynth.startBeep.frequency, duration: ToneSynth.startBeep.duration))
@@ -21,7 +26,7 @@ final class SoundPlayer {
         try? engine.start()
     }
 
-    func play(_ kind: CueKind) {
+    public func play(_ kind: CueKind) {
         switch kind {
         case .beep:
             playBuffer("beep")
@@ -40,7 +45,7 @@ final class SoundPlayer {
         }
     }
 
-    func stopAll() {
+    public func stopAll() {
         speech.stopSpeaking(at: .immediate)
         nodes.values.forEach { $0.stop() }
     }

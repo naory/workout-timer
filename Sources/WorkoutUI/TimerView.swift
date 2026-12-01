@@ -1,13 +1,18 @@
 import SwiftUI
 import WorkoutCore
 
-struct TimerView: View {
+public struct TimerView: View {
     let run: RunController
     let onClose: () -> Void
 
+    public init(run: RunController, onClose: @escaping () -> Void) {
+        self.run = run
+        self.onClose = onClose
+    }
+
     @State private var confirmStop = false
 
-    var body: some View {
+    public var body: some View {
         ZStack {
             Color(white: 0.07).ignoresSafeArea()
             if run.status.isFinished {

@@ -1,8 +1,26 @@
 import Foundation
+#if os(iOS)
+import UIKit
+#endif
 
 /// Prevents the display from sleeping while active. Idempotent begin/end.
 @MainActor
 final class KeepAwake {
+    #if os(iOS)
+    private var active = false
+
+    func begin() {
+        guard !active else { return }
+        active = true
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    func end() {
+        guard active else { return }
+        active = false
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+    #else
     private var activity: NSObjectProtocol?
 
     func begin() {
@@ -17,4 +35,5 @@ final class KeepAwake {
         ProcessInfo.processInfo.endActivity(activity)
         self.activity = nil
     }
+    #endif
 }

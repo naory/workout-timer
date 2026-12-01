@@ -4,27 +4,27 @@ import WorkoutCore
 
 /// Drives a TimerEngine from a 20 Hz UI timer and plays its cues. Runs a snapshot of the workout.
 @MainActor @Observable
-final class RunController {
-    let workout: Workout
-    private(set) var status: TimerEngine.Status
+public final class RunController {
+    public let workout: Workout
+    public private(set) var status: TimerEngine.Status
 
     @ObservationIgnored private var engine: TimerEngine
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private let sound: SoundPlayer
     @ObservationIgnored private let keepAwake = KeepAwake()
 
-    init(workout: Workout, sound: SoundPlayer) {
+    public init(workout: Workout, sound: SoundPlayer) {
         self.workout = workout
         self.sound = sound
         self.engine = TimerEngine(segments: Timeline.build(workout))
         self.status = engine.status(at: Date())
     }
 
-    var segment: Segment { engine.segments[status.segmentIndex] }
-    var totalDuration: Double { engine.totalDuration }
-    var progress: Double { totalDuration > 0 ? 1 - status.totalRemaining / totalDuration : 1 }
+    public var segment: Segment { engine.segments[status.segmentIndex] }
+    public var totalDuration: Double { engine.totalDuration }
+    public var progress: Double { totalDuration > 0 ? 1 - status.totalRemaining / totalDuration : 1 }
 
-    func start() {
+    public func start() {
         engine.start(at: Date())
         let t = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -35,7 +35,7 @@ final class RunController {
         tick()
     }
 
-    func togglePause() {
+    public func togglePause() {
         let now = Date()
         if status.isPaused {
             engine.resume(at: now)
@@ -47,17 +47,17 @@ final class RunController {
         tick()
     }
 
-    func skipForward() {
+    public func skipForward() {
         engine.skipForward(at: Date())
         tick()
     }
 
-    func skipBackward() {
+    public func skipBackward() {
         engine.skipBackward(at: Date())
         tick()
     }
 
-    func stop() {
+    public func stop() {
         timer?.invalidate()
         timer = nil
         keepAwake.end()

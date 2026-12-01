@@ -1,4 +1,5 @@
 import SwiftUI
+import WorkoutUI
 
 struct SettingsView: View {
     @AppStorage(SoundPlayer.speakKey) private var speakGetReady = true

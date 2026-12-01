@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import WorkoutCore
+import WorkoutUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     // A single-window app: closing it quits, so a running workout can't keep beeping with no window.
