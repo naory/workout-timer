@@ -18,8 +18,8 @@ import Testing
         #expect(chime.count == 150 + 250)
     }
 
-    @Test func startBeepIsC6() {
-        #expect(ToneSynth.startBeep.frequency == 1046.5)
-        #expect(ToneSynth.startBeep.duration == 0.6)
+    @Test func startBeepIsOctaveAboveCountdown() {
+        #expect(ToneSynth.startBeep.frequency == 2 * ToneSynth.beep.frequency)
+        #expect(ToneSynth.startBeep.duration == 0.8)
     }
 }
