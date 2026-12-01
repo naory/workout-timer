@@ -1,5 +1,6 @@
 import SwiftUI
 import WorkoutCore
+import WorkoutUI
 
 /// Editor for one set. All rows are addressed by id, never by array index, so deleting or
 /// moving a row while another row's field is focused can't index out of range.

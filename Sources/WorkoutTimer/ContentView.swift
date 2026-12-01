@@ -1,5 +1,6 @@
 import SwiftUI
 import WorkoutCore
+import WorkoutUI
 
 struct ContentView: View {
     @Bindable var store: WorkoutStore

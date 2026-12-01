@@ -1,5 +1,6 @@
 import SwiftUI
 import WorkoutCore
+import WorkoutUI
 
 struct WorkoutEditorView: View {
     @Binding var workout: Workout

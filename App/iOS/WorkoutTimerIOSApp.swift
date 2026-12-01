@@ -4,55 +4,13 @@ import WorkoutUI
 
 @main
 struct WorkoutTimerIOSApp: App {
+    // First launch on a phone starts with the Kettlebell workout and the sample.
+    @State private var store = WorkoutStore(firstLaunch: [.kettlebell, .sample])
+
     var body: some Scene {
         WindowGroup {
-            WorkoutListView()
+            WorkoutsScreen(store: store)
         }
-    }
-}
-
-/// Lists the built-in workouts and runs one full screen. (No editing or saved workouts on iPhone yet.)
-private struct WorkoutListView: View {
-    private let workouts = [Workout.kettlebell, Workout.sample]
-
-    @State private var run: RunController?
-    @State private var sound: SoundPlayer?
-
-    var body: some View {
-        NavigationStack {
-            List(workouts) { workout in
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(workout.name)
-                        Text(DurationFormat.format(Timeline.build(workout).totalDuration))
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button {
-                        start(workout)
-                    } label: {
-                        Label("Start", systemImage: "play.fill")
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            }
-            .navigationTitle("Workouts")
-        }
-        .fullScreenCover(isPresented: Binding(get: { run != nil }, set: { if !$0 { run = nil } })) {
-            if let run {
-                TimerView(run: run, onClose: { self.run = nil })
-                    .statusBarHidden()
-            }
-        }
-    }
-
-    private func start(_ workout: Workout) {
-        let player = sound ?? SoundPlayer()
-        sound = player
-        let controller = RunController(workout: workout, sound: player)
-        run = controller
-        controller.start()
     }
 }
 

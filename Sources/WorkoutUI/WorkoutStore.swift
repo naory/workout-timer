@@ -1,38 +1,53 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import Observation
 import SwiftUI
 import WorkoutCore
 
 /// Owns the workout list and persists it shortly after every change.
 @MainActor @Observable
-final class WorkoutStore {
-    var workouts: [Workout] {
+public final class WorkoutStore {
+    public var workouts: [Workout] {
         didSet { scheduleSave() }
     }
-    private(set) var saveError: String?
+    public private(set) var saveError: String?
 
     @ObservationIgnored private let file: WorkoutFile
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
-    init(file: WorkoutFile = WorkoutFile(url: WorkoutFile.defaultURL)) {
+    /// `firstLaunch` replaces the built-in sample when no save file exists yet.
+    public init(file: WorkoutFile = WorkoutFile(url: WorkoutFile.defaultURL), firstLaunch: [Workout]? = nil) {
         self.file = file
-        self.workouts = file.load()
-        NotificationCenter.default.addObserver(
-            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.saveNow() }
+        if let firstLaunch, !FileManager.default.fileExists(atPath: file.url.path) {
+            self.workouts = firstLaunch
+        } else {
+            self.workouts = file.load()
+        }
+        #if os(macOS)
+        let flushNotifications = [NSApplication.willTerminateNotification]
+        #else
+        // iOS apps are usually killed from the background without a terminate notification.
+        let flushNotifications = [UIApplication.didEnterBackgroundNotification, UIApplication.willTerminateNotification]
+        #endif
+        for name in flushNotifications {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.saveNow() }
+            }
         }
     }
 
     @discardableResult
-    func add() -> Workout.ID {
+    public func add() -> Workout.ID {
         let w = Workout(name: "New Workout", sets: [WorkoutSet.makeDefault()])
         workouts.append(w)
         return w.id
     }
 
     @discardableResult
-    func duplicate(_ id: Workout.ID) -> Workout.ID? {
+    public func duplicate(_ id: Workout.ID) -> Workout.ID? {
         guard let i = workouts.firstIndex(where: { $0.id == id }) else { return nil }
         var copy = workouts[i]
         copy.id = UUID()
@@ -47,12 +62,16 @@ final class WorkoutStore {
         return copy.id
     }
 
-    func delete(_ id: Workout.ID) {
+    public func delete(_ id: Workout.ID) {
         workouts.removeAll { $0.id == id }
     }
 
+    public func move(fromOffsets source: IndexSet, toOffset destination: Int) {
+        workouts.move(fromOffsets: source, toOffset: destination)
+    }
+
     /// A binding that stays safe if the workout disappears: reads fall back to the last value, writes are dropped.
-    func binding(for id: Workout.ID) -> Binding<Workout>? {
+    public func binding(for id: Workout.ID) -> Binding<Workout>? {
         guard let current = workouts.first(where: { $0.id == id }) else { return nil }
         return Binding(
             get: { [weak self] in self?.workouts.first(where: { $0.id == id }) ?? current },
@@ -60,7 +79,7 @@ final class WorkoutStore {
         )
     }
 
-    func saveNow() {
+    public func saveNow() {
         saveTask?.cancel()
         saveTask = nil
         do {

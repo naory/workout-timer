@@ -2,20 +2,29 @@ import SwiftUI
 import WorkoutCore
 
 /// Edits a duration in seconds. Accepts "45" or "1:30"; invalid text reverts, values are clamped.
-struct DurationField: View {
+public struct DurationField: View {
     let title: String
     @Binding var seconds: Int
+
+    public init(title: String, seconds: Binding<Int>) {
+        self.title = title
+        self._seconds = seconds
+    }
 
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    var body: some View {
+    public var body: some View {
         HStack(spacing: 4) {
             Text(title).foregroundStyle(.secondary)
             TextField(title, text: $text)
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 56)
+                #if os(iOS)
+                .keyboardType(.numbersAndPunctuation)
+                .submitLabel(.done)
+                #endif
                 .focused($focused)
                 .onSubmit(commit)
                 .onChange(of: focused) { _, isFocused in
