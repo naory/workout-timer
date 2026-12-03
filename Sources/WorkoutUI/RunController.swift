@@ -31,7 +31,7 @@ public final class RunController {
         }
         RunLoop.main.add(t, forMode: .common)
         timer = t
-        keepAwake.begin()
+        setAwake(true)
         tick()
     }
 
@@ -39,10 +39,10 @@ public final class RunController {
         let now = Date()
         if status.isPaused {
             engine.resume(at: now)
-            keepAwake.begin()
+            setAwake(true)
         } else {
             engine.pause(at: now)
-            keepAwake.end()
+            setAwake(false)
         }
         tick()
     }
@@ -60,8 +60,14 @@ public final class RunController {
     public func stop() {
         timer?.invalidate()
         timer = nil
-        keepAwake.end()
+        setAwake(false)
         sound.stopAll()
+    }
+
+    /// Screen on and (on iPhone) app kept running in the background, so cues play while locked.
+    private func setAwake(_ on: Bool) {
+        if on { keepAwake.begin() } else { keepAwake.end() }
+        sound.keepAlive(on)
     }
 
     private func tick() {
@@ -73,7 +79,7 @@ public final class RunController {
         if status.isFinished {
             timer?.invalidate()
             timer = nil
-            keepAwake.end()
+            setAwake(false)
         }
     }
 }

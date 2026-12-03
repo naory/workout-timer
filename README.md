@@ -20,7 +20,8 @@ repeat counts, a big colour-coded countdown (red = work, green = rest) and audio
 - Each set has its own **work time**, **rest time** and **repeat count**, so later sets can get harder
   (e.g. 30s/30s → 40s/20s → 45s/15s)
 - Add, delete, reorder and duplicate workouts, sets and exercises
-- Times accept `45` or `1:30`; invalid input is reverted, out-of-range values are clamped
+- Times accept `45` or `1:30`; invalid input is reverted, out-of-range values are clamped;
+  the − / + buttons step to the next multiple of 5 (1 → 5 → 10)
 - Total workout duration is calculated as you edit
 - Auto-saves every change; a damaged save file is set aside, never overwritten
 
@@ -64,7 +65,7 @@ The iPhone app is a separate Xcode project. See **iPhone (free Apple ID)** below
 6. First launch only: iPhone Settings → General → VPN & Device Management → trust the developer app.
 7. Every 7 days the app stops launching; re-run from Xcode. Workout data survives the re-sign as long as the app isn't deleted.
 
-The iPhone app has the same features as the Mac: workouts are saved on the phone (first launch starts with **Kettlebell** and **Sample HIIT**), and you can add, edit, duplicate, delete and reorder workouts, sets and exercises. ▶ opens the same full-screen timer with the same audio cues, and Settings turns the spoken "Get ready" off. Cues use the `.playback` audio category, so they play with the silent switch on and mix with music, and the screen stays awake while a workout runs.
+The iPhone app has the same features as the Mac: workouts are saved on the phone (first launch starts with **Kettlebell** and **Sample HIIT**), and you can add, edit, duplicate, delete and reorder workouts, sets and exercises. ▶ opens the same full-screen timer with the same audio cues, and Settings turns the spoken "Get ready" off. Cues use the `.playback` audio category, so they play with the silent switch on and mix with music, and the screen stays awake while a workout runs. If you lock the phone or switch apps mid-workout, the timer and cues keep going: the app uses the audio background mode and loops silence while a workout runs (`App/iOS/Info.plist` is generated from `App/project.yml`).
 
 ### Decided for later phases
 

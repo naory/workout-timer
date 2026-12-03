@@ -16,6 +16,7 @@
 		15DA7AF74DCA57108926FA5E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2AADC053791E644BAA6F1469 /* WorkoutTimer-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "WorkoutTimer-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A1DD509765D4242889B2B2A /* WorkoutTimerIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutTimerIOSApp.swift; sourceTree = "<group>"; };
+		614402A167271C6B325EAA40 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6D780E25158B30CBE085E5FC /* workout-timer */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "workout-timer"; path = ..; sourceTree = SOURCE_ROOT; };
 		9B1200FF660738683D5868A3 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -62,6 +63,7 @@
 			isa = PBXGroup;
 			children = (
 				15DA7AF74DCA57108926FA5E /* Assets.xcassets */,
+				614402A167271C6B325EAA40 /* Info.plist */,
 				3A1DD509765D4242889B2B2A /* WorkoutTimerIOSApp.swift */,
 			);
 			path = iOS;
@@ -285,6 +287,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Workout Timer";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -308,6 +311,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Workout Timer";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
