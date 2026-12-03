@@ -51,3 +51,28 @@ import Testing
         #expect(sets[1].name == "changed")
     }
 }
+
+@Suite struct StepTests {
+    private func up(_ v: Int) -> Int { Limits.step(v, by: 5, up: true, in: Limits.seconds) }
+    private func down(_ v: Int) -> Int { Limits.step(v, by: 5, up: false, in: Limits.seconds) }
+
+    @Test func upSnapsToNextMultiple() {
+        #expect(up(1) == 5)
+        #expect(up(5) == 10)
+        #expect(up(6) == 10)
+        #expect(up(11) == 15)
+    }
+    @Test func downSnapsToPreviousMultiple() {
+        #expect(down(11) == 10)
+        #expect(down(10) == 5)
+        #expect(down(6) == 5)
+        #expect(down(5) == 1)
+        #expect(down(3) == 1)
+        #expect(down(1) == 1)
+    }
+    @Test func clampsAtTop() {
+        #expect(up(3598) == 3600)
+        #expect(up(3600) == 3600)
+        #expect(down(3600) == 3595)
+    }
+}

@@ -8,6 +8,14 @@ public enum Limits {
     public static func clamp(_ value: Int, _ range: ClosedRange<Int>) -> Int {
         min(max(value, range.lowerBound), range.upperBound)
     }
+
+    /// One stepper press: moves to the next (or previous) multiple of `step`, then clamps,
+    /// so 1 → 5 → 10 going up and 11 → 10 → 5 → 1 going down.
+    public static func step(_ value: Int, by step: Int, up: Bool, in range: ClosedRange<Int>) -> Int {
+        let floored = Int((Double(value) / Double(step)).rounded(.down)) * step
+        let next = up ? floored + step : (floored == value ? value - step : floored)
+        return clamp(next, range)
+    }
 }
 
 /// One round: an exercise slot inside a set. Timing comes from the set.

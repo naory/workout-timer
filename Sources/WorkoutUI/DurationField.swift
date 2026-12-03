@@ -30,8 +30,12 @@ public struct DurationField: View {
                 .onChange(of: focused) { _, isFocused in
                     if !isFocused { commit() }
                 }
-            Stepper(title, value: clampedSeconds, in: Limits.seconds, step: 5)
-                .labelsHidden()
+            Stepper(title) {
+                seconds = Limits.step(seconds, by: 5, up: true, in: Limits.seconds)
+            } onDecrement: {
+                seconds = Limits.step(seconds, by: 5, up: false, in: Limits.seconds)
+            }
+            .labelsHidden()
         }
         .onAppear { text = DurationFormat.format(seconds) }
         // Write every valid keystroke through, so Start (⌘↩) or Quit never miss an uncommitted edit.
@@ -42,10 +46,6 @@ public struct DurationField: View {
         .onChange(of: seconds) { _, new in
             if DurationFormat.parse(text) != new { text = DurationFormat.format(new) }
         }
-    }
-
-    private var clampedSeconds: Binding<Int> {
-        Binding(get: { seconds }, set: { seconds = Limits.clamp($0, Limits.seconds) })
     }
 
     private func commit() {
